@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Study Timer</title>
+<meta name="claude:search" content="A study timer built around a two-day alternating schedule: Day 1 is Math and Chemistry, Day 2 is Biology and Arabic, four hours per subject. It has a countdown timer, 15 or 20 minute breaks, and a reward system with stat points, day streaks and levels, in a dark game-style interface with a distinct color for each subject. Progress is saved on the device.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#070b16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Study Quest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#070b16;--card:#0e1426;--line:#1f2a48;--tx:#eaf2ff;--mut:#8b97b5;--cy:#27d3ff;--ink:#06101f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef2fb;--card:#fff;--line:#d5dcee;--tx:#10182e;--mut:#5b6785;--cy:#0a8fb3;color-scheme:light}}
+:root[data-theme="light"]{--bg:#eef2fb;--card:#fff;--line:#d5dcee;--tx:#10182e;--mut:#5b6785;--cy:#0a8fb3;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 15% -10%,rgba(39,211,255,.12),transparent),radial-gradient(700px 500px at 100% 100%,rgba(140,100,255,.12),transparent),var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font-family:inherit}
+.app{max-width:480px;margin:0 auto;padding:18px 16px 90px}
+.eyebrow{text-align:center;letter-spacing:.35em;font-size:11px;color:var(--cy);font-weight:600}
+h1{margin:6px 0 4px;text-align:center;font-size:27px;font-weight:800;letter-spacing:-.01em}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:10px 6px;cursor:pointer;text-align:center}
+.tab b{display:block;font-size:15px;color:var(--tx)}
+.tab small{font-size:11px}
+.tab.on{border-color:var(--cy);box-shadow:0 0 18px rgba(39,211,255,.25)}
+.timer{--c:#ff5c6c;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:22px;padding:20px 16px;text-align:center;box-shadow:0 0 30px color-mix(in srgb,var(--c) 18%,transparent)}
+.ringw{position:relative;width:min(70vw,248px);aspect-ratio:1;margin:4px auto 16px}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{stroke:var(--line)}
+.ring{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .25s linear;filter:drop-shadow(0 0 6px var(--c))}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lb{font-size:16px;color:var(--c);font-weight:800}
+.tm{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.st{font-size:12px;color:var(--mut)}
+.main{width:100%;padding:14px;border:0;border-radius:14px;background:var(--c);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer}
+.row{display:flex;gap:10px;margin-top:10px}
+.ghost{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:14px;cursor:pointer}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.sc{--c:#ff5c6c;text-align:left;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:16px;padding:12px;color:var(--tx);cursor:pointer}
+.sc.on{outline:2px solid var(--c);outline-offset:1px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.badge{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:var(--ink);font-weight:800}
+.h{font-size:28px;font-weight:800;color:var(--c);line-height:1}
+.nm{margin:8px 0 8px;font-weight:700}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bar{height:7px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);width:0}
+.dn{font-size:11px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
+.rw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.tile small{display:block;font-size:11px;color:var(--mut)}
+.tile b{display:block;font-size:21px;margin:3px 0;color:var(--cy)}
+.tile:last-child{border-color:var(--cy)}
+.note{text-align:center;color:var(--mut);font-size:12px;margin:14px 0 6px}
+.reset{display:block;margin:0 auto;background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;padding:8px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--cy);color:#04141c;padding:12px 14px;border-radius:14px;font-weight:700;text-align:center;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="eyebrow">SYSTEM · QUEST</div>
+  <h1>Study Level-Up Schedule</h1>
+  <div class="sub">8 hours a day, with a 15–20 minute break between subjects</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="timer" id="timer">
+    <div class="ringw">
+      <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90" fill="none" stroke-width="10"/><circle class="ring" id="ring" cx="100" cy="100" r="90" fill="none" stroke-width="10" stroke-dasharray="565.49"/></svg>
+      <div class="mid"><div class="lb" id="lb"></div><div class="tm" id="tm"></div><div class="st" id="st"></div></div>
+    </div>
+    <button class="main" id="main"></button>
+    <div class="row"><button class="ghost" data-b="15">15 min break</button><button class="ghost" data-b="20">20 min break</button></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="rw">
+    <div class="tile"><small>Stat points</small><b id="r1">0</b><small>+1 when a day is done</small></div>
+    <div class="tile"><small>Day streak</small><b id="r2">0/7</b><small id="r2s"></small></div>
+    <div class="tile"><small>Curriculum</small><b id="r3">0/35</b><small id="r3s"></small></div>
+  </div>
+  <p class="note">Alternate Day 1 and Day 2 daily. About 5 weeks to finish the curriculum.</p>
+  <button class="reset" id="reset">Reset progress</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const S={math:{n:'Math',l:'M',c:'#ff5c6c'},chem:{n:'Chemistry',l:'C',c:'#b46bff'},bio:{n:'Biology',l:'B',c:'#3ddc84'},ara:{n:'Arabic',l:'A',c:'#e9a93b'}};
+const DAYS=[['math','chem'],['bio','ara']],T=4*3600,LV=35,CIRC=565.49,KEY='sq1';
+const $=i=>document.getElementById(i);
+const D=()=>({done:0,streak:0,last:'',stat:0,rank:0,p:{math:0,chem:0,bio:0,ara:0},sel:'math',tab:0,act:null,brk:null,beat:0});
+const key=t=>{const x=new Date(t);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+function load(){
+  let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  const d=Object.assign(D(),r||{});d.p=Object.assign(D().p,d.p||{});
+  const n=Date.now();
+  if(d.act&&n-d.beat>30000){const k=d.act.s;d.p[k]=Math.min(T,d.p[k]+Math.max(0,(d.beat-d.act.startedAt)/1000));d.act=null}
+  if(d.brk&&d.brk.end<n)d.brk=null;
+  d.tab=d.act?DAYS.findIndex(x=>x.includes(d.act.s)):d.done%2;
+  if(d.act)d.sel=d.act.s;else if(!DAYS[d.tab].includes(d.sel))d.sel=DAYS[d.tab][0];
+  return d;
+}
+let st=load(),n=0,mt,AC,wl;
+function save(){try{st.beat=Date.now();localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const el=k=>st.p[k]+(st.act&&st.act.s===k?(Date.now()-st.act.startedAt)/1000:0);
+const f=(x,h)=>{x=Math.max(0,Math.ceil(x));const H=Math.floor(x/3600),M=String(Math.floor(x%3600/60)).padStart(2,'0'),s=String(x%60).padStart(2,'0');return h?H+':'+M+':'+s:M+':'+s};
+function msg(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(mt);mt=setTimeout(()=>e.classList.remove('show'),5000)}
+function ctx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(){try{ctx();[0,.25,.5].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function unwake(){try{if(wl)wl.release();wl=null}catch(e){}}
+function buildTabs(){$('tabs').innerHTML=DAYS.map((d,i)=>`<button class="tab${i===st.tab?' on':''}" data-i="${i}"><b>Day ${i+1}</b><small>${S[d[0]].n} + ${S[d[1]].n}</small></button>`).join('')}
+function buildCards(){$('cards').innerHTML=DAYS[st.tab].map(k=>`<button class="sc" data-s="${k}" style="--c:${S[k].c}"><div class="top"><span class="badge">${S[k].l}</span><span class="h">4h</span></div><div class="nm">${S[k].n}</div><div class="bars">${'<div class="bar"><i></i></div>'.repeat(4)}</div><div class="dn"></div></button>`).join('')}
+function setTab(i){pause();st.tab=i;st.sel=DAYS[i][0];save();buildTabs();buildCards();paint()}
+function start(){
+  if(el(st.sel)>=T){const o=DAYS[st.tab].find(k=>el(k)<T);if(!o)return;st.sel=o}
+  st.brk=null;ctx();st.act={s:st.sel,startedAt:Date.now()};wake();save();paint();
+}
+function pause(){if(!st.act)return;const s=st.act.s;st.p[s]=Math.min(T,el(s));st.act=null;unwake();save();paint()}
+function startBrk(m){pause();ctx();st.brk={end:Date.now()+m*60000,total:m*60};save();paint()}
+function checkDay(s){
+  const d=DAYS.find(x=>x.includes(s));
+  if(d.every(k=>st.p[k]>=T)){
+    d.forEach(k=>st.p[k]=0);
+    const t=Date.now(),td=key(t),y=key(t-864e5);let x='';
+    if(st.last!==td){st.streak=st.last===y?st.streak+1:1;st.last=td;if(st.streak%7===0){st.rank++;x+=' · +1 skill rank'}}
+    st.stat++;st.done++;if(st.done%LV===0)x+=' · LEVEL UP';
+    st.tab=st.done%2;st.sel=DAYS[st.tab][0];buildTabs();buildCards();
+    msg('Day complete! +1 stat point'+x);
+  }else{const o=d.find(k=>st.p[k]<T);if(o)st.sel=o;msg(S[s].n+' complete. Take a break before the next subject.')}
+}
+function tick(){
+  const now=Date.now();
+  if(st.act){const s=st.act.s;if(el(s)>=T){st.p[s]=T;st.act=null;unwake();beep();checkDay(s);save()}}
+  if(st.brk&&now>=st.brk.end){st.brk=null;beep();msg('Break over. Back to studying.');save()}
+  if(st.act&&++n%20===0)save();
+  paint();
+}
+function paint(){
+  const b=st.brk,s=st.sel,tm=$('tm');let rem,frac;
+  $('timer').style.setProperty('--c',b?'#27d3ff':S[s].c);
+  if(b){rem=(b.end-Date.now())/1000;frac=rem/b.total;$('lb').textContent='Break';$('st').textContent='Drink water and move around';tm.textContent=f(rem,0);$('main').textContent='Skip break'}
+  else{const e=el(s);rem=T-e;frac=rem/T;$('lb').textContent=S[s].n;$('st').textContent=st.act?'Focusing':(e>0?'Paused':'Ready to start');tm.textContent=f(rem,1);$('main').textContent=st.act?'Pause':(e>0?'Resume':'Start session')}
+  $('ring').style.strokeDashoffset=CIRC*(1-Math.max(0,Math.min(1,frac)));
+  $('cards').querySelectorAll('.sc').forEach(c=>{
+    const k=c.dataset.s,e=Math.min(T,el(k));
+    c.classList.toggle('on',k===s&&!b);
+    c.querySelectorAll('.bar i').forEach((x,i)=>x.style.width=Math.max(0,Math.min(1,(e-i*3600)/3600))*100+'%');
+    c.querySelector('.dn').textContent=f(e,1)+' / 4:00:00'+(e>=T?' ✓':'');
+  });
+  const t=Date.now(),live=(st.last===key(t)||st.last===key(t-864e5))?st.streak:0;
+  $('r1').textContent=st.stat;
+  $('r2').textContent=(live?(live-1)%7+1:0)+'/7';$('r2s').textContent='Skill rank '+st.rank;
+  $('r3').textContent=(st.done%LV)+'/'+LV;$('r3s').textContent='Level '+(1+Math.floor(st.done/LV));
+  document.title=((b||st.act)?tm.textContent+' · ':'')+'Study Timer';
+}
+$('tabs').onclick=e=>{const x=e.target.closest('.tab');if(x)setTab(+x.dataset.i)};
+$('cards').onclick=e=>{const x=e.target.closest('.sc');if(!x)return;pause();st.brk=null;st.sel=x.dataset.s;save();paint()};
+$('main').onclick=()=>{if(st.brk){st.brk=null;save();paint()}else if(st.act)pause();else start()};
+document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>startBrk(+x.dataset.b));
+let rc=0;
+$('reset').onclick=()=>{
+  const r=$('reset');
+  if(!rc){rc=1;r.textContent='Tap again to confirm';setTimeout(()=>{rc=0;r.textContent='Reset progress'},3000)}
+  else{unwake();st=D();save();rc=0;r.textContent='Reset progress';buildTabs();buildCards();paint();msg('Progress reset')}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.act&&!(wl&&!wl.released))wake();tick()});
+buildTabs();buildCards();paint();if(st.act)wake();
+setInterval(tick,250);
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
